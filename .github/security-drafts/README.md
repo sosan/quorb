@@ -53,6 +53,12 @@ Una creación Docker que termine tarde tras un timeout no tiene garantía absolu
 | `2` | Contrato (determinista; relanzar no sirve) | `argv`, `bad-command`, `input`, `platform`, `uid`, `trusted-files`, `trusted-lock`, `snapshot`, `mount-path`, `wheelhouse`, `control`, `control-hash`, `snapshot-hash`, `trusted-manifest`, `provision-result`, `report-normalize`, `tamper`, `unknown` |
 | `3` | Infraestructura (relanzar puede servir) | `docker-create`, `scanner`, `report-parse`, `cleanup`, `provision` |
 
+La tabla cubre el comando completo `code-safety.mjs scan`: `argv`, `bad-command`,
+`trusted-manifest`, `provision` y `provision-result` son etapas de la propia CLI y del
+provisionador (`code-safety.mjs`); las demás salen del runner (`run-semgrep.mjs`, que
+comparten semgrep y zizmor). La validación de uid/gid falla como `uid`: no existen las
+etapas `gid` ni `argv` en el runner.
+
 `tamper` es un fallo de integridad: nunca debe relanzarse automáticamente, aunque un
 consumidor tenga política de reintentos. `report-parse` se distingue de `report-normalize`
 porque la salida truncada del scanner es infraestructura, mientras que normalizar un JSON
